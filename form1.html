@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start a project — Atelier Nova</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        /* ============ DESIGN TOKENS ============ */
+        :root {
+            --bg: #07070b;
+            --surface: rgba(255, 255, 255, .03);
+            --surface-2: rgba(255, 255, 255, .06);
+            --line: rgba(255, 255, 255, .09);
+            --line-strong: rgba(255, 255, 255, .18);
+            --text: #f4f3f8;
+            --muted: #a4a1b5;
+            --faint: #6f6c84;
+
+            --iris: #8f7cff;
+            --iris-soft: #c3b8ff;
+            --orchid: #d36bff;
+            --ember: #ff8a5b;
+            --mint: #5ef2c2;
+            --danger: #ff5d7a;
+
+            --grad: linear-gradient(120deg, var(--iris), var(--orchid) 50%, var(--ember));
+            --selected-bg: rgba(21, 18, 33, .97);
+
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 18px;
+            --r-xl: 28px;
+
+            --ease: cubic-bezier(.2, .8, .2, 1);
+            --spring: cubic-bezier(.34, 1.56, .64, 1);
+
+            --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+            --font-display: "Instrument Serif", Georgia, serif;
+            --font-mono: "Geist Mono", ui-monospace, "SF Mono", Consolas, monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { color-scheme: dark; scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+        button { font: inherit; color: inherit; }
+        ::selection { background: rgba(143, 124, 255, .45); }
+        .vh { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+
+        /* ============ AMBIENT BACKGROUND ============ */
+        .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+        .aurora {
+            position: absolute; border-radius: 50%;
+            filter: blur(90px); mix-blend-mode: screen;
+            animation: drift 22s ease-in-out infinite alternate;
+        }
+        .a1 { width: 52vw; height: 52vw; top: -18vw; left: -12vw; opacity: .55; background: radial-gradient(circle, #6d5bff, transparent 65%); }
+        .a2 { width: 46vw; height: 46vw; top: 18vh; right: -16vw; opacity: .32; background: radial-gradient(circle, #ff7a59, transparent 65%); animation-duration: 28s; }
+        .a3 { width: 40vw; height: 40vw; bottom: -22vw; left: 28vw; opacity: .22; background: radial-gradient(circle, #2fe0b5, transparent 65%); animation-duration: 34s; }
+        @keyframes drift { to { transform: translate(6vw, 5vh) scale(1.15); } }
+        .grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+            background-size: 56px 56px;
+            -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 25%, transparent 75%);
+                    mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 25%, transparent 75%);
+        }
+        .noise {
+            position: absolute; inset: 0; opacity: .07;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+
+        /* ============ TOP BAR ============ */
+        .topbar {
+            position: sticky; top: 0; z-index: 40;
+            display: flex; align-items: center; gap: 20px;
+            padding: 16px clamp(18px, 4vw, 40px);
+            background: rgba(7, 7, 11, .55);
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; color: var(--text); text-decoration: none; }
+        .mark {
+            width: 26px; height: 26px; border-radius: 8px; background: var(--grad); position: relative;
+            box-shadow: 0 6px 20px -6px rgba(143,124,255,.8);
+        }
+        .mark::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--bg); }
+        .save-state { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--faint); margin-left: auto; }
+        .save-state .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transition: background .3s; }
+        .save-state.saving .dot { background: var(--ember); animation: pulse 1s infinite; }
+        .save-state.saved .dot { background: var(--mint); }
+        .meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+        .meta b { color: var(--text); font-weight: 500; }
+        .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); }
+        .progress i { display: block; height: 100%; width: 0; background: var(--grad); box-shadow: 0 0 12px var(--iris); transition: width .6s var(--ease); }
+
+        /* ============ LAYOUT ============ */
+        .shell { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 28px) 90px; }
+        .intro { text-align: center; padding: clamp(44px, 7vw, 84px) 0 clamp(32px, 4vw, 52px); }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 7px 14px 7px 10px; border-radius: 999px;
+            border: 1px solid var(--line); background: var(--surface);
+            font-size: 13px; color: var(--muted);
+            animation: rise .8s var(--ease) both;
+        }
+        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(94,242,194,.6); animation: ping 2s infinite; }
+        @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(94,242,194,0); } 100% { box-shadow: 0 0 0 0 rgba(94,242,194,0); } }
+        @keyframes pulse { 50% { opacity: .35; } }
+        h1 {
+            font-family: var(--font-display); font-weight: 400;
+            font-size: clamp(42px, 6.6vw, 84px); line-height: 1; letter-spacing: -.025em;
+            margin: 22px auto 18px; max-width: 14ch;
+            animation: rise .9s .08s var(--ease) both;
+        }
+        h1 em {
+            font-style: italic; padding-right: .06em;
+            background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .intro p { color: var(--muted); font-size: clamp(15px, 1.6vw, 17px); max-width: 52ch; margin: 0 auto; animation: rise .9s .16s var(--ease) both; }
+        @keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; align-items: start; }
+
+        /* ============ CARD ============ */
+        .card {
+            position: relative; isolation: isolate;
+            padding: 28px 32px 26px;
+            border-radius: var(--r-xl);
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+            backdrop-filter: blur(24px) saturate(140%);
+            -webkit-backdrop-filter: blur(24px) saturate(140%);
+            box-shadow: 0 40px 120px -40px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06);
+            animation: rise 1s .22s var(--ease) both;
+        }
+        .card::before, .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; }
+        .card::before { background: radial-gradient(620px circle at var(--mx, 50%) var(--my, -20%), rgba(143,124,255,.11), transparent 42%); }
+        .card::after {
+            inset: -1px; padding: 1px;
+            background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), rgba(190,170,255,.55), transparent 42%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+                    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+                    mask-composite: exclude;
+        }
+
+        /* ============ STEPPER ============ */
+        .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; }
+        .st {
+            display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+            background: none; border: 0; cursor: pointer; text-align: left; padding: 0;
+            color: var(--faint); font-size: 13px; transition: color .3s;
+        }
+        .st:disabled { cursor: default; }
+        .st .top { display: flex; align-items: center; gap: 8px; }
+        .st .num {
+            width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+            font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line-strong);
+            transition: all .35s var(--ease);
+        }
+        .st .bar { width: 100%; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+        .st .bar::after { content: ""; display: block; height: 100%; width: 0; background: var(--grad); border-radius: inherit; transition: width .6s var(--ease); }
+        .st.active { color: var(--text); }
+        .st.active .num { border-color: transparent; background: #fff; color: #0b0a10; }
+        .st.active .bar::after { width: 45%; }
+        .st.done { color: var(--muted); }
+        .st.done .num { background: rgba(143,124,255,.18); border-color: rgba(143,124,255,.5); color: var(--iris-soft); }
+        .st.done .bar::after { width: 100%; }
+        .st:not(:disabled):hover { color: var(--text); }
+        .st:focus-visible { outline: 2px solid var(--iris); outline-offset: 6px; border-radius: 6px; }
+
+        /* ============ STEPS ============ */
+        .step { display: none; }
+        .step.is-active { display: block; }
+        .step.is-active > * { animation: stepIn .6s var(--ease) both; }
+        .step.is-active.from-left > * { animation-name: stepInLeft; }
+        .step.is-active > *:nth-child(2) { animation-delay: .05s; }
+        .step.is-active > *:nth-child(3) { animation-delay: .1s; }
+        .step.is-active > *:nth-child(4) { animation-delay: .15s; }
+        .step.is-active > *:nth-child(5) { animation-delay: .2s; }
+        .step.is-active > *:nth-child(6) { animation-delay: .25s; }
+        @keyframes stepIn { from { opacity: 0; transform: translateX(26px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+        @keyframes stepInLeft { from { opacity: 0; transform: translateX(-26px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+        .step-head h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3vw, 36px); line-height: 1.1; letter-spacing: -.015em; outline: none; }
+        .step-head h2 em { font-style: italic; color: var(--iris-soft); }
+        .step-head p { color: var(--muted); margin-top: 6px; font-size: 15px; }
+
+        .group { margin-top: 28px; }
+        .group-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; font-weight: 500; color: var(--muted); margin-bottom: 12px; }
+        .group-label .hint { font-weight: 400; color: var(--faint); font-size: 12.5px; }
+        .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .row2 + .row2, .row2 + .group { margin-top: 14px; }
+
+        /* ============ TEXT FIELDS ============ */
+        .field { position: relative; }
+        .field input, .field textarea, .country {
+            width: 100%; font: inherit; font-size: 15px; color: var(--text);
+            background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+            outline: none; transition: border-color .2s, background .2s, box-shadow .25s;
+        }
+        .field input { height: 58px; padding: 22px 44px 8px 16px; }
+        .field textarea { min-height: 136px; padding: 30px 16px 40px; resize: vertical; line-height: 1.55; display: block; }
+        .field input:hover, .field textarea:hover, .country:hover { border-color: var(--line-strong); }
+        .field input:focus, .field textarea:focus, .country:focus {
+            border-color: rgba(143,124,255,.75); background: rgba(143,124,255,.06);
+            box-shadow: 0 0 0 4px rgba(143,124,255,.16);
+        }
+        .field label {
+            position: absolute; left: 17px; top: 18px; font-size: 15px; color: var(--faint);
+            pointer-events: none; transform-origin: left top; transition: transform .22s var(--ease), color .22s;
+        }
+        .field label .req { color: var(--ember); margin-left: 2px; }
+        .field input:focus + label, .field input:not(:placeholder-shown) + label,
+        .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label { transform: translateY(-9px) scale(.76); color: var(--muted); }
+        .field input:focus + label, .field textarea:focus + label { color: var(--iris-soft); }
+        .field .ok {
+            position: absolute; right: 14px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%;
+            display: grid; place-items: center; background: rgba(94,242,194,.14); color: var(--mint);
+            opacity: 0; transform: scale(.4); transition: all .4s var(--spring);
+        }
+        .field .ok svg { width: 12px; height: 12px; }
+        .fwrap.is-valid .ok { opacity: 1; transform: scale(1); }
+
+        .err { font-size: 12.5px; color: var(--danger); margin-top: 0; max-height: 0; overflow: hidden; transition: max-height .3s, margin .3s; }
+        .invalid .err { max-height: 40px; margin-top: 8px; }
+        .invalid .field input, .invalid .field textarea { border-color: rgba(255,93,122,.75); box-shadow: 0 0 0 4px rgba(255,93,122,.12); }
+        .invalid .svc-grid .svc:not(:has(input:checked)), .invalid .chips .chip span, .invalid .check .box { border-color: rgba(255,93,122,.55); }
+        .shake { animation: shake .45s var(--ease); }
+        @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+        .suggest {
+            display: none; margin-top: 8px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+            background: rgba(255,138,91,.1); border: 1px solid rgba(255,138,91,.3); color: #ffc3ab; font-size: 12.5px;
+            animation: rise .4s var(--ease) both;
+        }
+        .suggest b { color: #fff; font-weight: 600; }
+        .suggest.show { display: inline-block; }
+
+        .phone { display: flex; gap: 10px; }
+        .country {
+            width: auto; flex: none; height: 58px; padding: 0 34px 0 14px; cursor: pointer;
+            appearance: none; -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23a4a1b5' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center;
+        }
+        .country option { background: #16141f; color: var(--text); }
+        .phone .fwrap { flex: 1; min-width: 0; }
+
+        /* ============ SEGMENTED ============ */
+        .seg {
+            position: relative; display: flex; gap: 2px; padding: 4px;
+            background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .seg::-webkit-scrollbar { display: none; }
+        .seg label {
+            position: relative; z-index: 1; flex: 1; text-align: center; white-space: nowrap; cursor: pointer;
+            padding: 10px 14px; border-radius: 10px; font-size: 14px; color: var(--muted); transition: color .25s;
+        }
+        .seg label:hover { color: var(--text); }
+        .seg label:has(input:checked) { color: var(--text); }
+        .seg label:has(input:focus-visible) { outline: 2px solid var(--iris); outline-offset: -2px; }
+        .seg-ind {
+            position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 10px; opacity: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 8px 22px -8px rgba(0,0,0,.7);
+            transition: transform .5s var(--spring), width .5s var(--spring), opacity .3s;
+        }
+        .seg.has-val .seg-ind { opacity: 1; }
+
+        /* ============ SERVICE CARDS ============ */
+        .svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .svc {
+            position: relative; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+            padding: 16px; border-radius: var(--r-lg); border: 1px solid var(--line); background: rgba(255,255,255,.022);
+            transition: transform .35s var(--spring), border-color .25s, background .25s, box-shadow .35s;
+        }
+        .svc:hover { transform: translateY(-3px); border-color: var(--line-strong); background: rgba(255,255,255,.04); }
+        .svc .ic {
+            width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 10px;
+            background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); transition: all .35s var(--ease);
+        }
+        .svc .ic svg { width: 20px; height: 20px; }
+        .svc b { font-size: 14.5px; font-weight: 600; letter-spacing: -.005em; }
+        .svc small { font-size: 12.5px; color: var(--faint); line-height: 1.4; }
+        .tick {
+            position: absolute; top: 14px; right: 14px; width: 20px; height: 20px; border-radius: 50%;
+            border: 1.5px solid var(--line-strong); display: grid; place-items: center; transition: all .35s var(--spring);
+        }
+        .tick svg { width: 11px; height: 11px; stroke-width: 3.2; opacity: 0; transform: scale(.3); transition: all .35s var(--spring); }
+        .svc:has(input:checked) {
+            border-color: transparent;
+            background: linear-gradient(var(--selected-bg), var(--selected-bg)) padding-box, var(--grad) border-box;
+            box-shadow: 0 14px 40px -16px rgba(143,124,255,.65);
+        }
+        .svc:has(input:checked) .ic { background: var(--grad); border-color: transparent; color: #fff; transform: rotate(-6deg) scale(1.05); }
+        .svc:has(input:checked) .tick { background: var(--grad); border-color: transparent; }
+        .svc:has(input:checked) .tick svg { opacity: 1; transform: scale(1); }
+        .svc:has(input:focus-visible), .method:has(input:focus-visible) { outline: 2px solid var(--iris); outline-offset: 3px; }
+
+        /* ============ CHIPS ============ */
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { position: relative; }
+        .chip span {
+            display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none;
+            padding: 9px 15px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.025);
+            font-size: 13.5px; color: var(--muted); transition: all .25s var(--ease);
+        }
+        .chip span::before { content: "+"; font-family: var(--font-mono); font-size: 13px; color: var(--faint); transition: transform .3s var(--spring); }
+        .chip.radio span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--faint); }
+        .chip span:hover { border-color: var(--line-strong); color: var(--text); }
+        .chip input:checked + span { color: #fff; background: rgba(143,124,255,.17); border-color: rgba(143,124,255,.6); }
+        .chip input:checked + span::before { content: "✓"; color: var(--iris-soft); transform: scale(1.1); }
+        .chip.radio input:checked + span::before { content: ""; background: var(--iris-soft); border-color: var(--iris-soft); box-shadow: 0 0 10px var(--iris); }
+        .chip input:focus-visible + span { outline: 2px solid var(--iris); outline-offset: 2px; }
+
+        /* textarea extras */
+        .counter { position: absolute; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--faint); pointer-events: none; }
+        .counter svg { width: 20px; height: 20px; transform: rotate(-90deg); }
+        .counter circle { fill: none; stroke-width: 2.5; }
+        .counter .track { stroke: var(--line); }
+        .counter .val { stroke: var(--iris); stroke-linecap: round; stroke-dasharray: 56.55; stroke-dashoffset: 56.55; transition: stroke-dashoffset .3s, stroke .3s; }
+        .counter.warn .val { stroke: var(--ember); }
+        .starters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--faint); }
+        .starter {
+            border: 1px dashed var(--line-strong); background: none; border-radius: 999px; padding: 5px 11px;
+            font-size: 12.5px; color: var(--muted); cursor: pointer; transition: all .2s;
+        }
+        .starter:hover { border-style: solid; border-color: var(--iris); color: #fff; background: rgba(143,124,255,.1); }
+
+        /* ============ BUDGET ============ */
+        .budget { padding: 20px; border-radius: var(--r-lg); border: 1px solid var(--line); background: rgba(255,255,255,.02); }
+        .budget-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .budget-val { font-family: var(--font-display); font-size: clamp(40px, 5vw, 54px); line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+        .tier { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+        .tier b { font-size: 13px; font-weight: 600; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
+        .tier small { font-size: 12.5px; color: var(--faint); }
+        .cur { display: flex; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+        .cur button { border: 0; background: none; cursor: pointer; font-family: var(--font-mono); font-size: 12px; color: var(--faint); padding: 6px 10px; border-radius: 7px; transition: all .2s; }
+        .cur button[aria-pressed="true"] { background: rgba(255,255,255,.1); color: var(--text); }
+        .cur button:focus-visible { outline: 2px solid var(--iris); }
+        .range-wrap { margin-top: 22px; }
+        input[type=range] {
+            -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; outline: none; cursor: pointer;
+            background: var(--grad) 0 0 / var(--pct, 20%) 100% no-repeat, rgba(255,255,255,.08);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; cursor: grab;
+            box-shadow: 0 0 0 6px rgba(143,124,255,.25), 0 6px 16px rgba(0,0,0,.5); transition: transform .25s var(--spring), box-shadow .25s;
+        }
+        input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); cursor: grabbing; box-shadow: 0 0 0 10px rgba(143,124,255,.22), 0 6px 16px rgba(0,0,0,.5); }
+        input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--iris); }
+        input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px rgba(143,124,255,.25), 0 6px 16px rgba(0,0,0,.5); cursor: grab; }
+        input[type=range]::-moz-range-track { background: transparent; }
+        .ticks { display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+
+        /* ============ DATES ============ */
+        .strip-nav { display: flex; gap: 6px; }
+        .strip-nav button {
+            width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+            display: grid; place-items: center; cursor: pointer; color: var(--muted); transition: all .2s;
+        }
+        .strip-nav button:hover { color: #fff; border-color: var(--line-strong); }
+        .strip-nav svg { width: 14px; height: 14px; }
+        .date-strip {
+            display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 8px; scrollbar-width: none;
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+                    mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+            padding-inline: 18px; scroll-padding-inline: 18px;
+        }
+        .date-strip::-webkit-scrollbar { display: none; }
+        .day { flex: 0 0 66px; scroll-snap-align: start; position: relative; }
+        .day span {
+            display: flex; flex-direction: column; align-items: center; padding: 10px 0 11px; cursor: pointer;
+            border-radius: 15px; border: 1px solid var(--line); background: rgba(255,255,255,.025); transition: all .3s var(--ease);
+        }
+        .day small { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; color: var(--faint); }
+        .day b { font-size: 21px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+        .day span:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+        .day input:checked + span { background: var(--grad); border-color: transparent; box-shadow: 0 12px 28px -10px rgba(211,107,255,.7); transform: translateY(-2px); }
+        .day input:checked + span small { color: rgba(255,255,255,.85); }
+        .day input:disabled + span { opacity: .28; cursor: not-allowed; transform: none; background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(255,255,255,.04) 5px 10px); }
+        .day input:focus-visible + span { outline: 2px solid var(--iris); outline-offset: 2px; }
+
+        /* ============ CONTACT METHODS ============ */
+        .methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .method {
+            position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; cursor: pointer;
+            border-radius: var(--r-md); border: 1px solid var(--line); background: rgba(255,255,255,.022);
+            font-size: 13px; color: var(--muted); transition: all .3s var(--ease);
+        }
+        .method svg { width: 22px; height: 22px; transition: transform .4s var(--spring); }
+        .method:hover { border-color: var(--line-strong); color: var(--text); }
+        .method:hover svg { transform: translateY(-2px) rotate(-8deg); }
+        .method:has(input:checked) { color: #fff; border-color: rgba(143,124,255,.6); background: rgba(143,124,255,.12); }
+        .method:has(input:checked) svg { color: var(--iris-soft); transform: scale(1.12); }
+
+        /* ============ DROPZONE ============ */
+        .drop {
+            position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer;
+            padding: 26px 20px; border-radius: var(--r-lg); border: 1.5px dashed var(--line-strong); background: rgba(255,255,255,.015);
+            transition: all .3s var(--ease);
+        }
+        .drop:hover { border-color: rgba(143,124,255,.6); background: rgba(143,124,255,.05); }
+        .drop.over { border-color: var(--iris); border-style: solid; background: rgba(143,124,255,.1); transform: scale(1.01); }
+        .drop:has(input:focus-visible) { outline: 2px solid var(--iris); outline-offset: 3px; }
+        .drop .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--grad); color: #fff; margin-bottom: 6px; box-shadow: 0 10px 30px -10px rgba(143,124,255,.8); }
+        .drop.over .ic { animation: bob .8s ease-in-out infinite; }
+        @keyframes bob { 50% { transform: translateY(-5px); } }
+        .drop .ic svg { width: 20px; height: 20px; }
+        .drop b { font-size: 14.5px; font-weight: 500; }
+        .drop b u { text-decoration-color: var(--iris); text-underline-offset: 3px; }
+        .drop small { font-size: 12.5px; color: var(--faint); }
+        .files { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .file {
+            display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center;
+            padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.025);
+            animation: rise .4s var(--ease) both;
+        }
+        .file.out { animation: fileOut .3s var(--ease) forwards; }
+        @keyframes fileOut { to { opacity: 0; transform: translateX(20px); } }
+        .file .ext { height: 40px; border-radius: 10px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; background: var(--surface-2); color: var(--iris-soft); }
+        .file .meta { min-width: 0; font-size: 13.5px; }
+        .file .meta div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .file .meta small { color: var(--faint); font-size: 11.5px; font-family: var(--font-mono); }
+        .file .bar { height: 3px; border-radius: 3px; margin-top: 6px; background: var(--line); overflow: hidden; }
+        .file .bar i { display: block; height: 100%; width: 0; background: var(--grad); transition-property: width; transition-timing-function: cubic-bezier(.4, 0, .2, 1); }
+        .file.done .bar { opacity: 0; transition: opacity .4s .2s; }
+        .file .rm { width: 30px; height: 30px; border-radius: 50%; border: 0; background: none; color: var(--faint); cursor: pointer; display: grid; place-items: center; transition: all .2s; }
+        .file .rm:hover { background: rgba(255,93,122,.12); color: var(--danger); }
+        .file .rm svg { width: 14px; height: 14px; }
+
+        /* ============ VIBE ============ */
+        .vibes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .vibe { position: relative; }
+        .vibe span {
+            display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 4px 12px; cursor: pointer;
+            border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.022); transition: all .3s var(--ease);
+        }
+        .vibe em { font-style: normal; font-size: 28px; line-height: 1; filter: grayscale(.7) opacity(.75); transition: transform .45s var(--spring), filter .3s; }
+        .vibe small { font-size: 12px; color: var(--faint); transition: color .3s; }
+        .vibe span:hover em { transform: scale(1.2) rotate(-8deg); filter: none; }
+        .vibe input:checked + span { border-color: rgba(255,138,91,.65); background: rgba(255,138,91,.09); box-shadow: 0 12px 30px -14px rgba(255,138,91,.7); }
+        .vibe input:checked + span em { filter: none; animation: pop .55s var(--spring); transform: scale(1.22); }
+        .vibe input:checked + span small { color: #ffd2c0; }
+        .vibe input:focus-visible + span { outline: 2px solid var(--iris); outline-offset: 2px; }
+        @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.45) rotate(10deg); } 100% { transform: scale(1.22); } }
+
+        /* ============ TOGGLES / CHECK ============ */
+        .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .toggle {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer;
+            padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: rgba(255,255,255,.022); transition: border-color .25s;
+        }
+        .toggle:hover { border-color: var(--line-strong); }
+        .toggle b { display: block; font-size: 14px; font-weight: 500; }
+        .toggle small { font-size: 12.5px; color: var(--faint); }
+        .switch { position: relative; flex: none; width: 44px; height: 26px; }
+        .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+        .switch i { position: absolute; inset: 0; border-radius: 99px; background: rgba(255,255,255,.11); transition: background .3s; }
+        .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); transition: transform .45s var(--spring), width .2s; }
+        .switch input:active + i::after { width: 25px; }
+        .switch input:checked + i { background: var(--grad); }
+        .switch input:checked + i::after { transform: translateX(18px); }
+        .switch input:checked:active + i::after { transform: translateX(13px); }
+        .switch input:focus-visible + i { outline: 2px solid var(--iris); outline-offset: 2px; }
+
+        .check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; font-size: 14px; color: var(--muted); position: relative; }
+        .check .box {
+            flex: none; width: 22px; height: 22px; border-radius: 7px; margin-top: 1px; display: grid; place-items: center;
+            border: 1.5px solid var(--line-strong); transition: all .3s var(--spring);
+        }
+        .check .box svg { width: 13px; height: 13px; stroke-width: 3; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .35s .05s var(--ease); }
+        .check input:checked + .box { background: var(--grad); border-color: transparent; transform: scale(1.08); }
+        .check input:checked + .box svg { stroke-dashoffset: 0; }
+        .check input:focus-visible + .box { outline: 2px solid var(--iris); outline-offset: 2px; }
+        .check a { color: var(--iris-soft); }
+
+        /* ============ REVIEW ============ */
+        .review { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: rgba(255,255,255,.015); }
+        .rv { display: grid; grid-template-columns: 116px 1fr auto; gap: 14px; align-items: baseline; padding: 12px 16px; font-size: 14px; }
+        .rv + .rv { border-top: 1px solid var(--line); }
+        .rv dt { color: var(--faint); font-size: 12.5px; }
+        .rv dd { min-width: 0; overflow-wrap: anywhere; }
+        .rv dd.empty { color: var(--faint); }
+        .rv button { border: 0; background: none; color: var(--iris-soft); font-size: 12.5px; cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+        .rv button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        /* ============ ACTIONS ============ */
+        .actions { display: flex; align-items: center; gap: 16px; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--line); }
+        .kbd-hint { margin-left: auto; font-size: 12.5px; color: var(--faint); }
+        kbd { font-family: var(--font-mono); font-size: 11px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; color: var(--muted); }
+        .btn {
+            display: inline-flex; align-items: center; gap: 12px; height: 52px; border-radius: 999px; cursor: pointer;
+            font-size: 15px; font-weight: 500; border: 0; transition: transform .3s var(--ease), background .3s, color .3s, opacity .3s, box-shadow .3s;
+        }
+        .btn.ghost { padding: 0 20px; background: none; border: 1px solid var(--line); color: var(--muted); }
+        .btn.ghost:hover { color: var(--text); border-color: var(--line-strong); }
+        .btn.ghost[hidden] { display: inline-flex; visibility: hidden; }
+        .btn.primary {
+            position: relative; overflow: hidden; padding: 0 9px 0 24px; background: #fff; color: #0b0a10;
+            box-shadow: 0 14px 40px -12px rgba(143,124,255,.75);
+        }
+        .btn.primary::before {
+            content: ""; position: absolute; inset: 0; transform: translateX(-110%);
+            background: linear-gradient(110deg, transparent 30%, rgba(143,124,255,.35) 50%, transparent 70%);
+            transition: transform .8s var(--ease);
+        }
+        .btn.primary:hover::before { transform: translateX(110%); }
+        .btn.primary .arrow { position: relative; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #0b0a10; color: #fff; transition: transform .45s var(--spring), background .3s; }
+        .btn.primary:hover .arrow { transform: translateX(3px) rotate(-12deg); }
+        .btn.primary .arrow svg { width: 16px; height: 16px; }
+        .btn.primary .label { position: relative; }
+        .btn.primary.final { background: var(--grad); color: #fff; }
+        .btn.primary.final .arrow { background: rgba(255,255,255,.22); }
+        .btn.primary:focus-visible, .btn.ghost:focus-visible { outline: 2px solid var(--iris-soft); outline-offset: 3px; }
+        .btn.loading { pointer-events: none; }
+        .btn.loading .arrow svg { display: none; }
+        .btn.loading .arrow::after { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: spin .7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ============ SUCCESS ============ */
+        .success { text-align: center; padding: 26px 8px 8px; }
+        .success[hidden] { display: none; }
+        .is-done .stepper, .is-done .steps, .is-done .actions { display: none; }
+        .success > * { animation: rise .7s var(--ease) both; }
+        .success > *:nth-child(2) { animation-delay: .25s; }
+        .success > *:nth-child(3) { animation-delay: .35s; }
+        .success > *:nth-child(4) { animation-delay: .45s; }
+        .success > *:nth-child(5) { animation-delay: .55s; }
+        .big-check { width: 92px; height: 92px; margin: 0 auto 22px; }
+        .big-check circle { fill: none; stroke: url(#g); stroke-width: 3; stroke-dasharray: 280; stroke-dashoffset: 280; animation: draw 1s .1s var(--ease) forwards; }
+        .big-check path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .5s .8s var(--ease) forwards; }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+        .success h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 4.5vw, 52px); line-height: 1.05; letter-spacing: -.02em; }
+        .success h2 em { font-style: italic; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .02em; margin-right: -.04em; }
+        .success h2:focus { outline: none; }
+        .success p { color: var(--muted); max-width: 46ch; margin: 12px auto 0; }
+        .success p b { color: var(--text); font-weight: 500; }
+        .ref { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 8px 8px 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+        .ref b { color: var(--text); letter-spacing: .08em; }
+        .ref button { border: 0; background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; font-family: var(--font-sans); }
+        .ref button:hover { background: rgba(255,255,255,.12); }
+        .success-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+
+        /* ============ SIDE / PASS ============ */
+        .side { position: sticky; top: 92px; animation: rise 1s .32s var(--ease) both; }
+        .pass-wrap { perspective: 1200px; animation: float 7s ease-in-out infinite; }
+        @keyframes float { 50% { transform: translateY(-8px); } }
+        .pass-tilt {
+            transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+            transition: transform .7s var(--ease);
+            filter: drop-shadow(0 40px 40px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(0,0,0,.6));
+            will-change: transform;
+        }
+        .pass-tilt.tilting { transition: transform .12s linear; }
+        .pass {
+            --ny: 70%;
+            position: relative; overflow: hidden; padding: 22px 22px 20px; border-radius: 24px;
+            background:
+                radial-gradient(120% 80% at 0% 0%, rgba(143,124,255,.42), transparent 50%),
+                radial-gradient(100% 70% at 100% 100%, rgba(255,138,91,.32), transparent 55%),
+                linear-gradient(160deg, #1b1829, #0e0d15);
+            -webkit-mask: radial-gradient(circle 12px at 0 var(--ny), transparent 11.5px, #000 12px), radial-gradient(circle 12px at 100% var(--ny), transparent 11.5px, #000 12px);
+            -webkit-mask-composite: source-in;
+                    mask: radial-gradient(circle 12px at 0 var(--ny), transparent 11.5px, #000 12px), radial-gradient(circle 12px at 100% var(--ny), transparent 11.5px, #000 12px);
+                    mask-composite: intersect;
+        }
+        .pass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255,255,255,.13); pointer-events: none; }
+        .sheen {
+            position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+            background:
+                radial-gradient(circle at var(--sx, 30%) var(--sy, 15%), rgba(255,255,255,.2), transparent 38%),
+                linear-gradient(115deg, transparent 25%, rgba(143,255,230,.09) 42%, rgba(255,160,255,.1) 52%, transparent 68%);
+            background-size: 100% 100%, 250% 250%;
+            background-position: 0 0, var(--hx, 50%) 50%;
+        }
+        .pass-top { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .18em; color: rgba(255,255,255,.6); position: relative; }
+        .pass-top .mark { width: 20px; height: 20px; border-radius: 6px; }
+        .pass-top .mark::after { inset: 5px; background: #15131f; }
+        .pass-no { margin-left: auto; color: rgba(255,255,255,.85); }
+        .pass-name { position: relative; font-family: var(--font-display); font-size: 40px; line-height: 1.02; letter-spacing: -.015em; margin-top: 28px; overflow-wrap: anywhere; }
+        .pass-sub { position: relative; color: rgba(255,255,255,.6); font-size: 14px; margin-top: 6px; min-height: 21px; }
+        .is-empty { opacity: .35; }
+        .flash { animation: flash .5s var(--ease); }
+        @keyframes flash { from { opacity: .4; filter: blur(3px); transform: translateY(3px); } }
+        .tags { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; min-height: 26px; }
+        .tag { font-size: 11.5px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); animation: tagIn .45s var(--spring) both; }
+        .tag.ghost { background: none; border-style: dashed; color: rgba(255,255,255,.4); }
+        @keyframes tagIn { from { opacity: 0; transform: scale(.6); } }
+        .pass-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin-top: 22px; }
+        .pass-grid small { display: block; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+        .pass-grid b { display: block; font-size: 15px; font-weight: 500; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .perf { position: relative; margin: 22px -22px 18px; border-top: 1.5px dashed rgba(255,255,255,.16); }
+        .pass-bottom { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+        .barcode { width: 170px; height: 42px; fill: rgba(255,255,255,.82); }
+        .meter { text-align: right; }
+        .meter small { display: block; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; color: rgba(255,255,255,.45); }
+        .meter b { font-family: var(--font-display); font-size: 34px; line-height: 1; font-weight: 400; font-variant-numeric: tabular-nums; }
+        .stamp {
+            position: absolute; right: 16px; top: 74px; z-index: 2;
+            font-family: var(--font-mono); font-weight: 700; font-size: 13px; letter-spacing: .22em; color: var(--mint);
+            border: 2px solid var(--mint); border-radius: 8px; padding: 6px 12px; background: rgba(94,242,194,.08);
+            opacity: 0; transform: rotate(-12deg) scale(2.4); pointer-events: none;
+        }
+        .confirmed .stamp { animation: stamp .55s .5s var(--spring) forwards; }
+        @keyframes stamp { to { opacity: .95; transform: rotate(-12deg) scale(1); } }
+        .pass-caption { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; font-size: 12.5px; color: var(--faint); }
+
+        .nexts { margin-top: 22px; padding: 20px 20px 6px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,.02); }
+        .nexts h3 { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 14px; }
+        .nexts ol { list-style: none; }
+        .nexts li { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding-bottom: 16px; font-size: 13.5px; }
+        .nexts li:not(:last-child)::before { content: ""; position: absolute; left: 12.5px; top: 28px; bottom: 2px; width: 1px; background: linear-gradient(var(--line-strong), transparent); }
+        .nexts .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--line-strong); color: var(--iris-soft); }
+        .nexts b { display: block; font-weight: 500; }
+        .nexts small { color: var(--faint); font-size: 12.5px; }
+
+        /* ============ TOAST ============ */
+        .toast {
+            position: fixed; left: 50%; bottom: 24px; z-index: 70; display: flex; align-items: center; gap: 14px;
+            padding: 12px 12px 12px 18px; border-radius: 14px; font-size: 14px; max-width: calc(100vw - 32px);
+            background: rgba(22,20,32,.92); border: 1px solid var(--line-strong);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 20px 60px -10px rgba(0,0,0,.8);
+            transform: translate(-50%, 140%); opacity: 0; transition: transform .5s var(--spring), opacity .3s;
+        }
+        .toast.show { transform: translate(-50%, 0); opacity: 1; }
+        .toast button { border: 0; border-radius: 9px; padding: 7px 12px; background: rgba(255,255,255,.1); cursor: pointer; font-size: 13px; white-space: nowrap; }
+        .toast button:hover { background: rgba(255,255,255,.16); }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1040px) {
+            .layout { grid-template-columns: minmax(0, 1fr); }
+            .side { position: static; max-width: 440px; width: 100%; margin: 0 auto; }
+        }
+        @media (max-width: 680px) {
+            .card { padding: 22px 18px 20px; border-radius: 22px; }
+            .row2, .toggles { grid-template-columns: 1fr; }
+            .svc-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .methods { grid-template-columns: 1fr 1fr; }
+            .vibes { gap: 6px; }
+            .vibe small { font-size: 10.5px; }
+            .stepper { display: flex; }
+            .st { flex: 1; transition: flex .5s var(--ease), color .3s; }
+            .st.active { flex: 2.6; }
+            .st .lbl { display: none; white-space: nowrap; }
+            .st.active .lbl { display: inline; }
+            .kbd-hint, .save-state span:last-child { display: none; }
+            .rv { grid-template-columns: 1fr auto; }
+            .rv dt { grid-column: 1 / -1; margin-bottom: -10px; }
+            .btn.primary { margin-left: auto; }
+            .pass-name { font-size: 34px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg" aria-hidden="true">
+        <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+        <div class="grid"></div><div class="noise"></div>
+    </div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <!-- shared gradient for SVG strokes -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7cff"/><stop offset=".5" stop-color="#d36bff"/><stop offset="1" stop-color="#ff8a5b"/></linearGradient></defs>
+    </svg>
+
+    <header class="topbar">
+        <a class="brand" href="#"><span class="mark"></span>Atelier Nova</a>
+        <div class="save-state" id="saveState" aria-live="polite"><span class="dot"></span><span id="saveText">Autosave on</span></div>
+        <div class="meta"><b id="pctText">0%</b> · <span id="etaText">~3 min left</span></div>
+        <div class="progress"><i id="progressFill"></i></div>
+    </header>
+
+    <main class="shell">
+        <section class="intro">
+            <span class="eyebrow"><span class="live-dot"></span>Now booking projects for Q1 2027</span>
+            <h1>Let's make something <em>unforgettable.</em></h1>
+            <p>Tell us about your idea in about three minutes. Your answers build your project pass as you type.</p>
+        </section>
+
+        <div class="layout">
+            <form class="card" id="form" novalidate autocomplete="on">
+                <nav class="stepper" aria-label="Form progress">
+                    <button type="button" class="st" data-go="0"><span class="top"><span class="num">1</span><span class="lbl">About you</span></span><span class="bar"></span></button>
+                    <button type="button" class="st" data-go="1"><span class="top"><span class="num">2</span><span class="lbl">The project</span></span><span class="bar"></span></button>
+                    <button type="button" class="st" data-go="2"><span class="top"><span class="num">3</span><span class="lbl">Scope</span></span><span class="bar"></span></button>
+                    <button type="button" class="st" data-go="3"><span class="top"><span class="num">4</span><span class="lbl">Final touches</span></span><span class="bar"></span></button>
+                </nav>
+
+                <div class="steps">
+                    <!-- ========== STEP 1 ========== -->
+                    <section class="step" data-step="0" aria-labelledby="h0">
+                        <div class="step-head">
+                            <h2 id="h0" tabindex="-1">First, <em>who</em> are we talking to?</h2>
+                            <p>We read every brief ourselves, so tell us what to call you.</p>
+                        </div>
+
+                        <div class="group">
+                            <div class="row2">
+                                <div class="fwrap" id="wName">
+                                    <div class="field">
+                                        <input id="name" name="name" type="text" placeholder=" " autocomplete="name" maxlength="60">
+                                        <label for="name">Full name<span class="req">*</span></label>
+                                        <span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+                                    </div>
+                                    <p class="err" aria-live="polite"></p>
+                                </div>
+                                <div class="fwrap" id="wEmail">
+                                    <div class="field">
+                                        <input id="email" name="email" type="email" placeholder=" " autocomplete="email" inputmode="email" maxlength="80">
+                                        <label for="email">Work email<span class="req">*</span></label>
+                                        <span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+                                    </div>
+                                    <button type="button" class="suggest" id="suggest"></button>
+                                    <p class="err" aria-live="polite"></p>
+                                </div>
+                            </div>
+                            <div class="row2">
+                                <div class="fwrap">
+                                    <div class="field">
+                                        <input id="company" name="company" type="text" placeholder=" " autocomplete="organization" maxlength="60">
+                                        <label for="company">Company</label>
+                                    </div>
+                                </div>
+                                <div class="phone">
+                                    <select class="country" name="country" aria-label="Country code">
+                                        <option value="+91">🇮🇳 +91</option>
+                                        <option value="+1">🇺🇸 +1</option>
+                                        <option value="+44">🇬🇧 +44</option>
+                                        <option value="+971">🇦🇪 +971</option>
+                                        <option value="+65">🇸🇬 +65</option>
+                                        <option value="+49">🇩🇪 +49</option>
+                                        <option value="+61">🇦🇺 +61</option>
+                                    </select>
+                                    <div class="fwrap">
+                                        <div class="field">
+                                            <input id="phone" name="phone" type="tel" placeholder=" " autocomplete="tel-national" inputmode="tel" maxlength="16">
+                                            <label for="phone">Phone</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">Your role <span class="hint">Helps us send the right person</span></div>
+                            <div class="seg" role="radiogroup" aria-label="Your role">
+                                <span class="seg-ind"></span>
+                                <label><input class="vh" type="radio" name="role" value="Founder">Founder</label>
+                                <label><input class="vh" type="radio" name="role" value="Marketing">Marketing</label>
+                                <label><input class="vh" type="radio" name="role" value="Product">Product</label>
+                                <label><input class="vh" type="radio" name="role" value="Engineering">Engineering</label>
+                                <label><input class="vh" type="radio" name="role" value="Other">Other</label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ========== STEP 2 ========== -->
+                    <section class="step" data-step="1" aria-labelledby="h1">
+                        <div class="step-head">
+                            <h2 id="h1" tabindex="-1">What are we <em>building</em> together?</h2>
+                            <p>Pick everything that applies. Most great projects mix a few.</p>
+                        </div>
+
+                        <div class="group" id="wServices">
+                            <div class="group-label">Services<span class="hint">Choose one or more</span></div>
+                            <div class="svc-grid">
+                                <label class="svc"><input class="vh" type="checkbox" name="services" value="brand" data-label="Brand identity">
+                                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg></span>
+                                    <b>Brand identity</b><small>Logo, voice, visual system</small>
+                                    <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></label>
+                                <label class="svc"><input class="vh" type="checkbox" name="services" value="web" data-label="Website">
+                                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg></span>
+                                    <b>Website</b><small>Marketing site, CMS, launch</small>
+                                    <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></label>
+                                <label class="svc"><input class="vh" type="checkbox" name="services" value="product" data-label="Product & app">
+                                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></span>
+                                    <b>Product &amp; app</b><small>UX, UI, design systems</small>
+                                    <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></label>
+                                <label class="svc"><input class="vh" type="checkbox" name="services" value="motion" data-label="Motion & 3D">
+                                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 21.5V12M20.5 7.3L12 12 3.5 7.3"/></svg></span>
+                                    <b>Motion &amp; 3D</b><small>Launch films, interactions</small>
+                                    <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></label>
+                                <label class="svc"><input class="vh" type="checkbox" name="services" value="ai" data-label="AI features">
+                                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3M10 12h4"/></svg></span>
+                                    <b>AI features</b><small>Assistants, automations</small>
+                                    <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></label>
+                                <label class="svc"><input class="vh" type="checkbox" name="services" value="growth" data-label="Growth strategy">
+                                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+                                    <b>Growth strategy</b><small>Positioning, CRO, go-to-market</small>
+                                    <span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span></label>
+                            </div>
+                            <p class="err" aria-live="polite"></p>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">Main goals</div>
+                            <div class="chips">
+                                <label class="chip"><input class="vh" type="checkbox" name="goals" value="Launch something new"><span>Launch something new</span></label>
+                                <label class="chip"><input class="vh" type="checkbox" name="goals" value="Rebrand"><span>Rebrand</span></label>
+                                <label class="chip"><input class="vh" type="checkbox" name="goals" value="Grow conversions"><span>Grow conversions</span></label>
+                                <label class="chip"><input class="vh" type="checkbox" name="goals" value="Raise funding"><span>Raise funding</span></label>
+                                <label class="chip"><input class="vh" type="checkbox" name="goals" value="Modernize"><span>Modernize</span></label>
+                                <label class="chip"><input class="vh" type="checkbox" name="goals" value="Enter a new market"><span>Enter a new market</span></label>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="field">
+                                <textarea id="details" name="details" placeholder=" " maxlength="600" rows="4"></textarea>
+                                <label for="details">Describe the dream</label>
+                                <div class="counter" id="counter">
+                                    <span id="countText">0</span>
+                                    <svg viewBox="0 0 20 20"><circle class="track" cx="10" cy="10" r="9"/><circle class="val" id="countRing" cx="10" cy="10" r="9"/></svg>
+                                </div>
+                            </div>
+                            <div class="starters">
+                                <span>Stuck? Start with:</span>
+                                <button type="button" class="starter" data-text="We're launching ">We're launching…</button>
+                                <button type="button" class="starter" data-text="Right now our brand feels ">Right now we feel…</button>
+                                <button type="button" class="starter" data-text="Six months from now, success looks like ">Success looks like…</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ========== STEP 3 ========== -->
+                    <section class="step" data-step="2" aria-labelledby="h2">
+                        <div class="step-head">
+                            <h2 id="h2" tabindex="-1">Let's talk <em>scope</em> &amp; timing.</h2>
+                            <p>Rough numbers are fine. This only helps us size the right team.</p>
+                        </div>
+
+                        <div class="group">
+                            <div class="budget">
+                                <div class="budget-head">
+                                    <div>
+                                        <div class="group-label" style="margin-bottom:8px">Investment range</div>
+                                        <div class="budget-val" id="budgetVal" aria-live="polite">$40k</div>
+                                        <div class="tier"><b id="tierName">Growth</b><small id="tierDesc">Multi-track project, 6–10 weeks</small></div>
+                                    </div>
+                                    <div class="cur" role="group" aria-label="Currency">
+                                        <button type="button" data-cur="USD" aria-pressed="true">USD</button>
+                                        <button type="button" data-cur="EUR" aria-pressed="false">EUR</button>
+                                        <button type="button" data-cur="INR" aria-pressed="false">INR</button>
+                                    </div>
+                                </div>
+                                <div class="range-wrap">
+                                    <input type="range" id="budget" name="budget" min="5" max="200" step="5" value="40" aria-label="Budget">
+                                    <div class="ticks" id="ticks"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="group" id="wTimeline">
+                            <div class="group-label">Ideal timeline<span class="hint">Required</span></div>
+                            <div class="chips">
+                                <label class="chip radio"><input class="vh" type="radio" name="timeline" value="ASAP"><span>ASAP</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="timeline" value="1–3 months"><span>1–3 months</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="timeline" value="3–6 months"><span>3–6 months</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="timeline" value="Just exploring"><span>Just exploring</span></label>
+                            </div>
+                            <p class="err" aria-live="polite"></p>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">
+                                <span>Pick a kickoff call date <span class="hint">· weekdays only</span></span>
+                                <div class="strip-nav">
+                                    <button type="button" data-scroll="-1" aria-label="Earlier dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+                                    <button type="button" data-scroll="1" aria-label="Later dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+                                </div>
+                            </div>
+                            <div class="date-strip" id="dateStrip" role="radiogroup" aria-label="Kickoff date"></div>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">Best way to reach you</div>
+                            <div class="methods">
+                                <label class="method"><input class="vh" type="radio" name="contact" value="Email">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>Email</label>
+                                <label class="method"><input class="vh" type="radio" name="contact" value="Phone call">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.6 4.2 2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L7.5 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2.1z"/></svg>Call</label>
+                                <label class="method"><input class="vh" type="radio" name="contact" value="Video call">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10.5l6-3.5v10l-6-3.5z"/></svg>Video</label>
+                                <label class="method"><input class="vh" type="radio" name="contact" value="WhatsApp">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.3A8.5 8.5 0 1 1 21 12z"/></svg>WhatsApp</label>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">References &amp; files <span class="hint">Optional · up to 5 files, 10 MB each</span></div>
+                            <label class="drop" id="drop">
+                                <input class="vh" type="file" id="fileInput" multiple>
+                                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 8.5L12 4l5 4.5"/><path d="M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/></svg></span>
+                                <b>Drop files here or <u>browse</u></b>
+                                <small>Decks, moodboards, wireframes. Anything that helps.</small>
+                            </label>
+                            <div class="files" id="files"></div>
+                        </div>
+                    </section>
+
+                    <!-- ========== STEP 4 ========== -->
+                    <section class="step" data-step="3" aria-labelledby="h3">
+                        <div class="step-head">
+                            <h2 id="h3" tabindex="-1">Almost there. <em>One last look.</em></h2>
+                            <p>A couple of quick questions, then you're done.</p>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">How are you feeling about this project?</div>
+                            <div class="vibes" role="radiogroup" aria-label="Project vibe">
+                                <label class="vibe"><input class="vh" type="radio" name="vibe" value="😬|Nervous"><span><em>😬</em><small>Nervous</small></span></label>
+                                <label class="vibe"><input class="vh" type="radio" name="vibe" value="🤔|Curious"><span><em>🤔</em><small>Curious</small></span></label>
+                                <label class="vibe"><input class="vh" type="radio" name="vibe" value="🙂|Ready"><span><em>🙂</em><small>Ready</small></span></label>
+                                <label class="vibe"><input class="vh" type="radio" name="vibe" value="🤩|Excited"><span><em>🤩</em><small>Excited</small></span></label>
+                                <label class="vibe"><input class="vh" type="radio" name="vibe" value="🚀|All in"><span><em>🚀</em><small>All in</small></span></label>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">How did you find us?</div>
+                            <div class="chips">
+                                <label class="chip radio"><input class="vh" type="radio" name="source" value="Google"><span>Google</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="source" value="LinkedIn"><span>LinkedIn</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="source" value="A friend"><span>A friend</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="source" value="Dribbble / Behance"><span>Dribbble / Behance</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="source" value="Podcast"><span>Podcast</span></label>
+                                <label class="chip radio"><input class="vh" type="radio" name="source" value="Somewhere else"><span>Somewhere else</span></label>
+                            </div>
+                        </div>
+
+                        <div class="group toggles">
+                            <label class="toggle">
+                                <span><b>NDA first</b><small>We'll sign one before the call</small></span>
+                                <span class="switch"><input type="checkbox" name="nda" role="switch"><i></i></span>
+                            </label>
+                            <label class="toggle">
+                                <span><b>Field notes</b><small>One good email a month</small></span>
+                                <span class="switch"><input type="checkbox" name="newsletter" role="switch"><i></i></span>
+                            </label>
+                        </div>
+
+                        <div class="group">
+                            <div class="group-label">Your brief at a glance</div>
+                            <dl class="review" id="review"></dl>
+                        </div>
+
+                        <div class="group" id="wConsent">
+                            <label class="check">
+                                <input class="vh" type="checkbox" name="consent">
+                                <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+                                <span>I'm happy for Atelier Nova to contact me about this project. No spam, and you can opt out anytime.</span>
+                            </label>
+                            <p class="err" aria-live="polite"></p>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="btn ghost" id="backBtn">Back</button>
+                    <span class="kbd-hint" id="kbdHint">Press <kbd>Enter ↵</kbd></span>
+                    <button type="button" class="btn primary" id="nextBtn">
+                        <span class="label" id="nextLabel">Continue</span>
+                        <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                    </button>
+                </div>
+
+                <div class="success" id="success" hidden>
+                    <svg class="big-check" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="43"/><path d="M29 47l11 11 23-24"/></svg>
+                    <h2 tabindex="-1" id="successTitle">You're in, <em id="sName">friend</em>.</h2>
+                    <p id="sText">Your brief is with our team.</p>
+                    <div class="ref">Reference <b id="sRef">AN-0000</b><button type="button" id="copyRef">Copy</button></div>
+                    <div class="success-actions">
+                        <button type="button" class="btn primary" id="icsBtn">
+                            <span class="label">Add kickoff to calendar</span>
+                            <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+                        </button>
+                        <button type="button" class="btn ghost" id="restartBtn">Start a new brief</button>
+                    </div>
+                </div>
+            </form>
+
+            <aside class="side" aria-label="Live project pass preview">
+                <div class="pass-wrap" id="passWrap">
+                    <div class="pass-tilt" id="passTilt">
+                        <div class="pass" id="pass">
+                            <div class="sheen"></div>
+                            <div class="pass-top"><span class="mark"></span><span>PROJECT PASS</span><span class="pass-no" id="pNo">AN-····</span></div>
+                            <div class="pass-name is-empty" id="pName">Your name</div>
+                            <div class="pass-sub is-empty" id="pSub">Company · Role</div>
+                            <div class="tags" id="pTags"><span class="tag ghost">Your services appear here</span></div>
+                            <div class="pass-grid">
+                                <div><small>Budget</small><b id="pBudget">$40k</b></div>
+                                <div><small>Timeline</small><b id="pTimeline">—</b></div>
+                                <div><small>Kickoff</small><b id="pKick">—</b></div>
+                                <div><small>Vibe</small><b id="pVibe">—</b></div>
+                            </div>
+                            <div class="perf" id="perf"></div>
+                            <div class="pass-bottom">
+                                <svg class="barcode" id="pBar" viewBox="0 0 170 42" preserveAspectRatio="none" aria-hidden="true"></svg>
+                                <div class="meter"><small>READY</small><b id="pPct">0%</b></div>
+                            </div>
+                            <div class="stamp">CONFIRMED</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pass-caption"><span class="live-dot"></span>Live preview: your pass updates as you type</div>
+
+                <div class="nexts">
+                    <h3>What happens next</h3>
+                    <ol>
+                        <li><span class="n">01</span><span><b>Within 24 hours</b><small>A senior strategist reads your brief, not a bot.</small></span></li>
+                        <li><span class="n">02</span><span><b>Discovery call</b><small>30 minutes on your chosen kickoff date.</small></span></li>
+                        <li><span class="n">03</span><span><b>Tailored proposal</b><small>Scope, team and timeline within five working days.</small></span></li>
+                    </ol>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    (() => {
+        const $ = (s, r = document) => r.querySelector(s);
+        const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const form = $('#form');
+        const steps = $$('.step');
+        const STORE = 'atelier-nova-brief-v1';
+        const GROUPS = ['services', 'goals'];
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let current = 0, maxReached = 0, currency = 'USD', files = [], saveTimer;
+
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const pad = n => String(n).padStart(2, '0');
+        const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v || '').trim());
+        const hash = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+        /* ---------- data ---------- */
+        function getData() {
+            const d = { services: [], goals: [] };
+            for (const el of form.elements) {
+                if (!el.name || el.type === 'file') continue;
+                if (el.type === 'checkbox') {
+                    if (GROUPS.includes(el.name)) { if (el.checked) d[el.name].push(el.value); }
+                    else d[el.name] = el.checked;
+                } else if (el.type === 'radio') {
+                    if (el.checked) d[el.name] = el.value;
+                } else d[el.name] = el.value;
+            }
+            return d;
+        }
+        function setData(d) {
+            for (const el of form.elements) {
+                if (!el.name || el.type === 'file' || !(el.name in d)) continue;
+                if (el.type === 'checkbox') el.checked = GROUPS.includes(el.name) ? d[el.name].includes(el.value) : !!d[el.name];
+                else if (el.type === 'radio') el.checked = d[el.name] === el.value && !el.disabled;
+                else el.value = d[el.name];
+            }
+        }
+        function progressOf(d) {
+            const checks = [
+                (d.name || '').trim(), emailOk(d.email), (d.company || '').trim(), d.role,
+                d.services.length, d.goals.length, (d.details || '').trim().length >= 20,
+                d.timeline, d.kickoff, d.contact, d.vibe, d.source, d.consent
+            ];
+            return checks.filter(Boolean).length / checks.length;
+        }
+
+        /* ---------- money ---------- */
+        const RATES = { USD: { s: '$', r: 1 }, EUR: { s: '€', r: .92 }, INR: { s: '₹', r: 84 } };
+        const trim1 = n => String(Math.round(n * 10) / 10);
+        function money(k, plus = false) {
+            const v = k * 1000 * RATES[currency].r;
+            let out;
+            if (currency === 'INR') out = v >= 1e7 ? `₹${trim1(v / 1e7)}Cr` : `₹${trim1(v / 1e5)}L`;
+            else out = `${RATES[currency].s}${Math.round(v / 1000)}k`;
+            return out + (plus ? '+' : '');
+        }
+        const TIERS = [
+            [25, 'Spark', 'A focused sprint with one sharp deliverable'],
+            [75, 'Growth', 'Multi-track project, 6–10 weeks'],
+            [150, 'Flagship', 'Full product or brand system'],
+            [Infinity, 'Moonshot', 'A dedicated squad and an ongoing partnership']
+        ];
+        const tierOf = k => TIERS.find(t => k < t[0]);
+        function updateBudget() {
+            const r = $('#budget'), v = +r.value, min = +r.min, max = +r.max;
+            r.style.setProperty('--pct', ((v - min) / (max - min)) * 100 + '%');
+            $('#budgetVal').textContent = money(v, v >= max);
+            const [, name, desc] = tierOf(v);
+            $('#tierName').textContent = name;
+            $('#tierDesc').textContent = desc;
+            $('#ticks').innerHTML = [5, 50, 100, 150, 200].map(k => `<span>${money(k, k === 200)}</span>`).join('');
+        }
+
+        /* ---------- dates ---------- */
+        function buildDates() {
+            const strip = $('#dateStrip');
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            let html = '';
+            for (let i = 1; i <= 28; i++) {
+                const d = new Date(today); d.setDate(today.getDate() + i);
+                const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+                const weekend = d.getDay() === 0 || d.getDay() === 6;
+                const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+                html += `<label class="day" title="${label}${weekend ? ' (weekend)' : ''}"><input class="vh" type="radio" name="kickoff" value="${iso}" aria-label="${label}" ${weekend ? 'disabled' : ''}><span><small>${d.toLocaleDateString('en-US', { month: 'short' })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-US', { weekday: 'short' })}</small></span></label>`;
+            }
+            strip.innerHTML = html;
+        }
+        const fmtDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+
+        /* ---------- email typo helper ---------- */
+        const DOMAINS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'proton.me', 'live.com', 'yahoo.co.in', 'rediffmail.com'];
+        function lev(a, b) {
+            const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+            for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+                dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            return dp[a.length][b.length];
+        }
+        function suggestFor(v) {
+            const m = v.trim().match(/^([^@\s]+)@([^@\s]+)$/);
+            if (!m) return null;
+            const dom = m[2].toLowerCase();
+            if (DOMAINS.includes(dom)) return null;
+            let best = null, bd = 3;
+            for (const d of DOMAINS) { const x = lev(dom, d); if (x < bd) { bd = x; best = d; } }
+            return best && bd <= 2 ? `${m[1]}@${best}` : null;
+        }
+        function checkEmailSuggestion() {
+            const btn = $('#suggest'), s = suggestFor($('#email').value);
+            if (s) { btn.innerHTML = `Did you mean <b>${esc(s)}</b>?`; btn.dataset.value = s; btn.classList.add('show'); }
+            else btn.classList.remove('show');
+        }
+        $('#suggest').addEventListener('click', e => {
+            const email = $('#email');
+            email.value = e.currentTarget.dataset.value;
+            e.currentTarget.classList.remove('show');
+            email.dispatchEvent(new Event('input', { bubbles: true }));
+            toast('Fixed. Typos happen to the best of us ✨');
+        });
+
+        /* ---------- segmented indicator ---------- */
+        function syncSeg(seg) {
+            const ind = $('.seg-ind', seg);
+            const lab = $$('label', seg).find(l => $('input', l).checked);
+            if (!lab || !lab.offsetWidth) { seg.classList.toggle('has-val', !!lab); return; }
+            seg.classList.add('has-val');
+            ind.style.width = lab.offsetWidth + 'px';
+            ind.style.transform = `translateX(${lab.offsetLeft}px)`;
+        }
+        const syncAllSegs = () => $$('.seg').forEach(syncSeg);
+
+        /* ---------- counter ---------- */
+        function updateCounter() {
+            const ta = $('#details'), len = ta.value.length, max = +ta.maxLength;
+            $('#countText').textContent = len ? `${len}/${max}` : '0';
+            $('#countRing').style.strokeDashoffset = 56.55 * (1 - len / max);
+            $('#counter').classList.toggle('warn', len > max * .85);
+        }
+        $$('.starter').forEach(b => b.addEventListener('click', () => {
+            const ta = $('#details');
+            const base = ta.value.trimEnd();
+            ta.value = (base ? base + (/[.!?]$/.test(base) ? ' ' : '. ') : '') + b.dataset.text;
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
+            ta.dispatchEvent(new Event('input', { bubbles: true }));
+        }));
+
+        /* ---------- live pass ---------- */
+        let lastTags = null, lastSeed = null;
+        function setText(el, text, empty) {
+            if (el.textContent !== text) {
+                el.textContent = text;
+                el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+            }
+            el.classList.toggle('is-empty', !!empty);
+        }
+        function refNo(d) {
+            const key = ((d.name || '').trim() + '|' + (d.email || '').trim()).toLowerCase();
+            if (key === '|') return null;
+            return 'AN-' + (hash(key) % 1679616).toString(36).toUpperCase().padStart(4, '0');
+        }
+        function drawBarcode(seed) {
+            if (seed === lastSeed) return;
+            lastSeed = seed;
+            let s = seed || 1;
+            const rand = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+            let x = 0, out = '';
+            while (x < 170) {
+                const w = 1 + Math.floor(rand() * 3);
+                if (rand() > .3) out += `<rect x="${x}" y="0" width="${w}" height="42"/>`;
+                x += w + 1 + Math.floor(rand() * 2);
+            }
+            $('#pBar').innerHTML = out;
+        }
+        function updatePass(d, pct) {
+            const name = (d.name || '').trim();
+            setText($('#pName'), name || 'Your name', !name);
+            const sub = [(d.company || '').trim(), d.role].filter(Boolean).join(' · ');
+            setText($('#pSub'), sub || 'Company · Role', !sub);
+            const ref = refNo(d);
+            $('#pNo').textContent = ref || 'AN-····';
+            drawBarcode(ref ? hash(ref) : 7);
+
+            const key = d.services.join(',');
+            if (key !== lastTags) {
+                lastTags = key;
+                const labels = d.services.map(v => form.querySelector(`input[name="services"][value="${v}"]`).dataset.label);
+                $('#pTags').innerHTML = labels.length
+                    ? labels.map((l, i) => `<span class="tag" style="animation-delay:${i * 40}ms">${esc(l)}</span>`).join('')
+                    : '<span class="tag ghost">Your services appear here</span>';
+            }
+            const v = +d.budget;
+            setText($('#pBudget'), money(v, v >= 200));
+            setText($('#pTimeline'), d.timeline || '—');
+            setText($('#pKick'), fmtDate(d.kickoff) || '—');
+            setText($('#pVibe'), d.vibe ? d.vibe.replace('|', ' ') : '—');
+            $('#pPct').textContent = Math.round(pct * 100) + '%';
+            placeNotch();
+        }
+        function placeNotch() {
+            const perf = $('#perf');
+            $('#pass').style.setProperty('--ny', perf.offsetTop + 'px');
+        }
+
+        // 3D tilt
+        const wrap = $('#passWrap'), tilt = $('#passTilt');
+        wrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') tilt.classList.add('tilting'); });
+        wrap.addEventListener('pointermove', e => {
+            if (e.pointerType !== 'mouse' || reduced) return;
+            const r = wrap.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+            tilt.style.setProperty('--ry', px * 16 + 'deg');
+            tilt.style.setProperty('--rx', -py * 12 + 'deg');
+            const pass = $('#pass');
+            pass.style.setProperty('--sx', (px + .5) * 100 + '%');
+            pass.style.setProperty('--sy', (py + .5) * 100 + '%');
+            pass.style.setProperty('--hx', (px + .5) * 100 + '%');
+        });
+        wrap.addEventListener('pointerleave', () => {
+            tilt.classList.remove('tilting');
+            tilt.style.setProperty('--ry', '0deg');
+            tilt.style.setProperty('--rx', '0deg');
+        });
+
+        // spotlight on card
+        form.addEventListener('pointermove', e => {
+            const r = form.getBoundingClientRect();
+            form.style.setProperty('--mx', e.clientX - r.left + 'px');
+            form.style.setProperty('--my', e.clientY - r.top + 'px');
+        });
+
+        // magnetic primary buttons
+        $$('.btn.primary').forEach(btn => {
+            btn.addEventListener('pointermove', e => {
+                if (e.pointerType !== 'mouse' || reduced) return;
+                const r = btn.getBoundingClientRect();
+                btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .3}px)`;
+            });
+            btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+        });
+
+        /* ---------- review ---------- */
+        function buildReview(d = getData()) {
+            const svc = d.services.map(v => form.querySelector(`input[name="services"][value="${v}"]`).dataset.label).join(', ');
+            const v = +d.budget;
+            const when = [d.timeline, d.kickoff && `kickoff ${fmtDate(d.kickoff)}`].filter(Boolean).join(' · ');
+            const phone = (d.phone || '').trim() ? `${d.country} ${d.phone.trim()}` : '';
+            const rows = [
+                ['You', [(d.name || '').trim(), (d.email || '').trim()].filter(Boolean).join(' · '), 0],
+                ['Company', [(d.company || '').trim(), d.role].filter(Boolean).join(' · '), 0],
+                ['Phone', phone, 0],
+                ['Services', svc, 1],
+                ['Budget', `${money(v, v >= 200)} · ${tierOf(v)[1]}`, 2],
+                ['Timing', when, 2],
+                ['Reach me by', d.contact, 2],
+                ['Files', files.length ? `${files.length} attached` : '', 2]
+            ];
+            $('#review').innerHTML = rows.map(([k, val, s]) =>
+                `<div class="rv"><dt>${k}</dt><dd class="${val ? '' : 'empty'}">${val ? esc(val) : 'Not added'}</dd><button type="button" data-goto="${s}">Edit</button></div>`
+            ).join('');
+        }
+        $('#review').addEventListener('click', e => {
+            const b = e.target.closest('[data-goto]');
+            if (b) showStep(+b.dataset.goto, -1);
+        });
+
+        /* ---------- validation ---------- */
+        function fail(wrapEl, msg) {
+            wrapEl.classList.add('invalid');
+            $('.err', wrapEl).textContent = msg;
+            wrapEl.classList.remove('shake'); void wrapEl.offsetWidth; wrapEl.classList.add('shake');
+        }
+        function validateStep(i, d = getData()) {
+            let first = null;
+            const f = (id, msg, focusEl) => { fail($(id), msg); first = first || focusEl; };
+            if (i === 0) {
+                if (!(d.name || '').trim()) f('#wName', 'Tell us what to call you.', $('#name'));
+                if (!emailOk(d.email)) f('#wEmail', (d.email || '').trim() ? 'That email looks off. Mind checking it?' : 'We need an email to send your proposal.', $('#email'));
+            }
+            if (i === 1 && !d.services.length) f('#wServices', 'Pick at least one. You can always change it later.', $('#wServices input'));
+            if (i === 2 && !d.timeline) f('#wTimeline', 'When are you hoping to start?', $('#wTimeline input'));
+            if (i === 3 && !d.consent) f('#wConsent', 'Please confirm so we can reach out.', $('#wConsent input'));
+            if (first) first.focus({ preventScroll: false });
+            return !first;
+        }
+        form.addEventListener('input', e => {
+            const w = e.target.closest('.invalid');
+            if (w) { w.classList.remove('invalid'); }
+        });
+        form.addEventListener('change', e => {
+            const w = e.target.closest('.invalid');
+            if (w) { w.classList.remove('invalid'); }
+        });
+
+        /* ---------- navigation ---------- */
+        function showStep(i, dir = 1) {
+            steps.forEach((s, k) => {
+                s.classList.toggle('is-active', k === i);
+                s.classList.toggle('from-left', k === i && dir < 0);
+            });
+            current = i;
+            maxReached = Math.max(maxReached, i);
+            $$('.st').forEach((b, k) => {
+                b.classList.toggle('active', k === i);
+                b.classList.toggle('done', k < maxReached && k !== i || (k < i));
+                b.disabled = k > maxReached;
+                if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+            });
+            $('#backBtn').hidden = i === 0;
+            const last = i === steps.length - 1;
+            $('#nextLabel').textContent = last ? 'Send my brief' : 'Continue';
+            $('#nextBtn').classList.toggle('final', last);
+            if (last) buildReview();
+            requestAnimationFrame(syncAllSegs);
+            const top = form.getBoundingClientRect().top;
+            if (top < 0) form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+            $('h2', steps[i]).focus({ preventScroll: true });
+            scheduleSave();
+        }
+        function next() {
+            if (current < steps.length - 1) {
+                if (validateStep(current)) showStep(current + 1, 1);
+            } else submit();
+        }
+        $('#nextBtn').addEventListener('click', next);
+        $('#backBtn').addEventListener('click', () => current > 0 && showStep(current - 1, -1));
+        $$('.st').forEach(b => b.addEventListener('click', () => {
+            const to = +b.dataset.go;
+            if (to === current || to > maxReached) return;
+            if (to > current) {
+                for (let k = current; k < to; k++) if (!validateStep(k)) { if (k !== current) showStep(k, -1), validateStep(k); return; }
+            }
+            showStep(to, to < current ? -1 : 1);
+        }));
+
+        form.addEventListener('submit', e => e.preventDefault());
+        form.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || form.classList.contains('is-done')) return;
+            const t = e.target;
+            if (t.tagName === 'BUTTON' || t.type === 'file') return;
+            if (t.tagName === 'TEXTAREA') {
+                if (e.ctrlKey || e.metaKey) { e.preventDefault(); next(); }
+                return;
+            }
+            if (t.tagName === 'INPUT' || t.tagName === 'SELECT') { e.preventDefault(); next(); }
+        });
+        const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+        $('#details').addEventListener('focus', () => { $('#kbdHint').innerHTML = `Press <kbd>${isMac ? '⌘' : 'Ctrl'} + Enter</kbd>`; });
+        $('#details').addEventListener('blur', () => { $('#kbdHint').innerHTML = 'Press <kbd>Enter ↵</kbd>'; });
+
+        /* ---------- refresh everything ---------- */
+        function refresh() {
+            const d = getData();
+            const pct = progressOf(d);
+            $('#progressFill').style.width = pct * 100 + '%';
+            $('#pctText').textContent = Math.round(pct * 100) + '%';
+            const mins = Math.ceil((1 - pct) * 3);
+            $('#etaText').textContent = pct >= 1 ? 'Ready to send' : mins <= 1 ? 'under a minute left' : `~${mins} min left`;
+            $('#wName').classList.toggle('is-valid', !!(d.name || '').trim());
+            $('#wEmail').classList.toggle('is-valid', emailOk(d.email));
+            updatePass(d, pct);
+            if (current === steps.length - 1) buildReview(d);
+            return d;
+        }
+
+        form.addEventListener('input', e => {
+            if (e.target.id === 'budget') updateBudget();
+            if (e.target.id === 'details') updateCounter();
+            if (e.target.id === 'phone') e.target.value = e.target.value.replace(/[^\d\s-]/g, '');
+            if (e.target.id === 'email') { if ($('#suggest').classList.contains('show')) checkEmailSuggestion(); }
+            refresh();
+            scheduleSave();
+        });
+        form.addEventListener('change', e => {
+            if (e.target.type === 'radio') { const seg = e.target.closest('.seg'); if (seg) syncSeg(seg); }
+            refresh();
+            scheduleSave();
+        });
+        $('#email').addEventListener('blur', checkEmailSuggestion);
+
+        $$('.cur button').forEach(b => b.addEventListener('click', () => {
+            currency = b.dataset.cur;
+            $$('.cur button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            updateBudget(); refresh(); scheduleSave();
+        }));
+
+        $$('[data-scroll]').forEach(b => b.addEventListener('click', () => {
+            $('#dateStrip').scrollBy({ left: +b.dataset.scroll * 290, behavior: reduced ? 'auto' : 'smooth' });
+        }));
+
+        /* ---------- files ---------- */
+        const fmtSize = b => b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`;
+        function addFiles(list) {
+            for (const f of list) {
+                if (files.length >= 5) { toast('Up to 5 files, please. Pick your best ones.'); break; }
+                if (f.size > 10 * 1048576) { toast(`"${f.name}" is over 10 MB.`); continue; }
+                const id = Math.random().toString(36).slice(2);
+                files.push({ id, f });
+                const ext = (f.name.split('.').pop() || 'file').slice(0, 4);
+                const el = document.createElement('div');
+                el.className = 'file'; el.dataset.id = id;
+                el.innerHTML = `<span class="ext">${esc(ext)}</span><div class="meta"><div>${esc(f.name)}</div><small>${fmtSize(f.size)}</small><div class="bar"><i></i></div></div><button type="button" class="rm" aria-label="Remove ${esc(f.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+                $('#files').appendChild(el);
+                const bar = $('.bar i', el);
+                bar.style.transitionDuration = (700 + Math.random() * 1100) + 'ms';
+                requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = '100%'; }));
+                bar.addEventListener('transitionend', () => {
+                    el.classList.add('done');
+                    $('small', el).textContent = `${fmtSize(f.size)} · ready`;
+                }, { once: true });
+            }
+            refresh();
+        }
+        $('#files').addEventListener('click', e => {
+            const b = e.target.closest('.rm'); if (!b) return;
+            const el = b.closest('.file');
+            files = files.filter(x => x.id !== el.dataset.id);
+            el.classList.add('out');
+            el.addEventListener('animationend', () => el.remove(), { once: true });
+            if (reduced) el.remove();
+            refresh();
+        });
+        const drop = $('#drop');
+        $('#fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+        ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+        ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || !drop.contains(e.relatedTarget)) drop.classList.remove('over'); }));
+        drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+        window.addEventListener('dragover', e => e.preventDefault());
+        window.addEventListener('drop', e => e.preventDefault());
+
+        /* ---------- autosave ---------- */
+        function setSave(state, text) {
+            $('#saveState').className = 'save-state ' + state;
+            $('#saveText').textContent = text;
+        }
+        function scheduleSave() {
+            clearTimeout(saveTimer);
+            if (form.classList.contains('is-done')) return;
+            setSave('saving', 'Saving…');
+            saveTimer = setTimeout(save, 450);
+        }
+        function save() {
+            const d = getData();
+            try {
+                if (progressOf(d) === 0 && current === 0) { localStorage.removeItem(STORE); setSave('', 'Autosave on'); return; }
+                localStorage.setItem(STORE, JSON.stringify({ d, step: current, max: maxReached, currency }));
+                setSave('saved', 'Draft saved');
+            } catch { setSave('', 'Autosave unavailable'); }
+        }
+        function restore() {
+            try {
+                const raw = localStorage.getItem(STORE);
+                if (!raw) return 0;
+                const s = JSON.parse(raw);
+                setData(s.d);
+                currency = RATES[s.currency] ? s.currency : 'USD';
+                $$('.cur button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cur === currency)));
+                maxReached = Math.min(s.max || 0, steps.length - 1);
+                setTimeout(() => toast('Welcome back! We restored your draft.', 'Start fresh', resetAll), 900);
+                return Math.min(s.step || 0, maxReached);
+            } catch { return 0; }
+        }
+
+        /* ---------- submit / success ---------- */
+        function submit() {
+            const d = getData();
+            for (let k = 0; k < steps.length; k++) {
+                if (!validateStep(k, d)) {
+                    if (k !== current) { showStep(k, -1); validateStep(k, d); }
+                    return;
+                }
+            }
+            const btn = $('#nextBtn');
+            btn.classList.add('loading');
+            $('#nextLabel').textContent = 'Sending…';
+            // Simulated request. Swap for fetch('/api/brief', { method: 'POST', body: new FormData(form) })
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                success(d);
+            }, 1500);
+        }
+        function success(d) {
+            clearTimeout(saveTimer);
+            try { localStorage.removeItem(STORE); } catch {}
+            form.classList.add('is-done');
+            $('#success').hidden = false;
+            const first = (d.name || '').trim().split(/\s+/)[0] || 'friend';
+            $('#sName').textContent = first;
+            const when = d.kickoff ? ` We've pencilled in <b>${esc(fmtDate(d.kickoff))}</b> for your kickoff call.` : '';
+            $('#sText').innerHTML = `Your brief is with our team. Expect a personal reply at <b>${esc(d.email.trim())}</b> within 24 hours.${when}`;
+            $('#sRef').textContent = refNo(d);
+            $('#pass').classList.add('confirmed');
+            $('#progressFill').style.width = '100%';
+            $('#pctText').textContent = '100%';
+            $('#etaText').textContent = 'Brief sent';
+            setSave('saved', 'Sent ✓');
+            $('#successTitle').focus({ preventScroll: true });
+            form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+            confetti();
+        }
+        $('#copyRef').addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText($('#sRef').textContent); toast('Reference copied'); }
+            catch { toast('Copy failed. Your reference is ' + $('#sRef').textContent); }
+        });
+        $('#icsBtn').addEventListener('click', () => {
+            const d = getData();
+            let start;
+            if (d.kickoff) { const [y, m, dd] = d.kickoff.split('-').map(Number); start = new Date(y, m - 1, dd, 10, 0); }
+            else { start = new Date(); start.setDate(start.getDate() + 1); start.setHours(10, 0, 0, 0); }
+            const end = new Date(start.getTime() + 30 * 60000);
+            const f = t => `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}T${pad(t.getHours())}${pad(t.getMinutes())}00`;
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const ref = $('#sRef').textContent;
+            const ics = [
+                'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Atelier Nova//Project Brief//EN', 'BEGIN:VEVENT',
+                `UID:${ref}-${Date.now()}@ateliernova.example`, `DTSTAMP:${stamp}`, `DTSTART:${f(start)}`, `DTEND:${f(end)}`,
+                'SUMMARY:Kickoff call with Atelier Nova', `DESCRIPTION:Project reference ${ref}`, 'END:VEVENT', 'END:VCALENDAR'
+            ].join('\r\n');
+            const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+            const a = Object.assign(document.createElement('a'), { href: url, download: 'atelier-nova-kickoff.ics' });
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            toast('Calendar invite downloaded 📅');
+        });
+        function resetAll() {
+            try { localStorage.removeItem(STORE); } catch {}
+            form.reset();
+            files = []; $('#files').innerHTML = '';
+            $$('.invalid').forEach(w => w.classList.remove('invalid'));
+            $('#suggest').classList.remove('show');
+            currency = 'USD';
+            $$('.cur button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cur === 'USD')));
+            form.classList.remove('is-done');
+            $('#success').hidden = true;
+            $('#pass').classList.remove('confirmed');
+            maxReached = 0;
+            updateBudget(); updateCounter(); refresh();
+            showStep(0, -1);
+            setSave('', 'Autosave on');
+            hideToast();
+        }
+        $('#restartBtn').addEventListener('click', resetAll);
+
+        /* ---------- toast ---------- */
+        let toastTimer;
+        function toast(msg, actionLabel, onAction) {
+            const t = $('#toast');
+            t.innerHTML = `<span>${esc(msg)}</span>` + (actionLabel ? `<button type="button">${esc(actionLabel)}</button>` : '');
+            if (actionLabel) $('button', t).addEventListener('click', onAction, { once: true });
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, actionLabel ? 7000 : 3200);
+        }
+        function hideToast() { $('#toast').classList.remove('show'); }
+
+        /* ---------- confetti ---------- */
+        function confetti() {
+            if (reduced) return;
+            const c = $('#confetti'), ctx = c.getContext('2d');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const W = innerWidth, H = innerHeight;
+            c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+            const colors = ['#8f7cff', '#d36bff', '#ff8a5b', '#5ef2c2', '#ffffff', '#ffd36b'];
+            const P = [];
+            for (let i = 0; i < 200; i++) {
+                const left = i % 2 === 0;
+                P.push({
+                    x: left ? -10 : W + 10, y: H * (.55 + Math.random() * .3),
+                    vx: (left ? 1 : -1) * (6 + Math.random() * 14), vy: -(10 + Math.random() * 16),
+                    w: 5 + Math.random() * 6, h: 8 + Math.random() * 10, r: Math.random() * 6, vr: (Math.random() - .5) * .35,
+                    c: colors[(Math.random() * colors.length) | 0], f: Math.random() * 6, round: Math.random() < .25
+                });
+            }
+            const t0 = performance.now();
+            (function frame(now) {
+                ctx.clearRect(0, 0, W, H);
+                const t = now - t0;
+                for (const p of P) {
+                    p.vy += .33; p.vx *= .985; p.vy *= .99;
+                    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.f += .12;
+                    ctx.save();
+                    ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(1, Math.cos(p.f));
+                    ctx.globalAlpha = Math.max(0, 1 - Math.max(0, t - 3200) / 1000);
+                    ctx.fillStyle = p.c;
+                    if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill(); }
+                    else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                }
+                if (t < 4200) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+            })(t0);
+        }
+
+        /* ---------- init ---------- */
+        buildDates();
+        const startStep = restore();
+        updateBudget();
+        updateCounter();
+        refresh();
+        showStep(startStep, 1);
+        if (startStep === 0) $('h2', steps[0]).blur();
+        window.addEventListener('resize', () => { syncAllSegs(); placeNotch(); });
+        if (document.fonts) document.fonts.ready.then(() => { syncAllSegs(); placeNotch(); });
+    })();
+    </script>
+</body>
+</html>
